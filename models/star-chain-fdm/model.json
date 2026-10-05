@@ -1,0 +1,81 @@
+{
+  "id": "star-chain-fdm",
+  "name": "星链伸缩杖 · FDM",
+  "description": "六节交替搭接，五个伸缩关节用双弹臂圆帽对称锁止，圆钝四角星与末节一体打印",
+  "purpose": "print",
+  "units": "mm",
+  "up": "Z",
+  "variants": [
+    {
+      "id": "closed",
+      "name": "收拢",
+      "file": "closed.glb",
+      "purpose": "display",
+      "units": "m",
+      "up": "Y"
+    },
+    {
+      "id": "straight",
+      "name": "拉直",
+      "file": "straight.glb",
+      "purpose": "display",
+      "units": "m",
+      "up": "Y"
+    },
+    {
+      "id": "extended",
+      "name": "展开弯曲",
+      "file": "extended.glb",
+      "purpose": "display",
+      "units": "m",
+      "up": "Y"
+    },
+    {
+      "id": "all-parts",
+      "name": "全套 11 件 · 打印排版",
+      "file": "all-parts.stl"
+    },
+    {
+      "id": "handle",
+      "name": "单轴首节",
+      "file": "handle.stl"
+    },
+    {
+      "id": "bridge",
+      "name": "双槽滑板",
+      "file": "bridge.stl"
+    },
+    {
+      "id": "carrier",
+      "name": "双轴底座",
+      "file": "carrier.stl"
+    },
+    {
+      "id": "star",
+      "name": "星形末节",
+      "file": "star.stl"
+    },
+    {
+      "id": "cap",
+      "name": "双弹臂圆帽",
+      "file": "cap.stl"
+    }
+  ],
+  "preview": "preview.png",
+  "readme": "README.md",
+  "build": "src/build.py",
+  "verify": "src/verify.py",
+  "inputs": [
+    "src/build.py",
+    "src/geometry.py",
+    "src/verify.py",
+    "parameters.json",
+    "src/preview.py"
+  ],
+  "artifacts": [
+    "geometry.json",
+    "detail-validation.json"
+  ],
+  "publish": [],
+  "depends_on": []
+}

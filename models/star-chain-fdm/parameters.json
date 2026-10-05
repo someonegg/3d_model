@@ -1,0 +1,16 @@
+{
+  "carrier_pitch_mm": 52,
+  "slot_pitch_mm": 42,
+  "cap_diameter_mm": 19,
+  "post_radius_mm": 3.5,
+  "neck_radius_mm": 2.65,
+  "ear_radius_mm": 5.5,
+  "socket_clearance_mm": 0.3,
+  "arm_width_mm": 1.6,
+  "detent_mm": 0.6,
+  "return_deg": 3,
+  "stroke_mm": 11,
+  "clearance_mm": 0.3,
+  "star_span_mm": 56,
+  "star_center_mm": 38
+}

@@ -1,0 +1,61 @@
+{
+  "id": "fidget-button-fdm",
+  "name": "解压按键 · FDM",
+  "description": "四件免螺丝旋转锁紧，平顺回弹，可换长臂弹片",
+  "purpose": "print",
+  "units": "mm",
+  "up": "Z",
+  "variants": [
+    {
+      "id": "all-parts",
+      "name": "整套四件",
+      "file": "all-parts.stl"
+    },
+    {
+      "id": "shell",
+      "name": "外壳",
+      "file": "shell.stl"
+    },
+    {
+      "id": "base",
+      "name": "旋转底盖",
+      "file": "base.stl"
+    },
+    {
+      "id": "keycap",
+      "name": "一体按帽",
+      "file": "keycap.stl"
+    },
+    {
+      "id": "cartridge",
+      "name": "弹片",
+      "file": "cartridge.stl"
+    }
+  ],
+  "preview": "preview.png",
+  "readme": "README.md",
+  "build": "src/build.py",
+  "verify": "src/verify.py",
+  "inputs": [
+    "src/build.py",
+    "src/verify.py",
+    "parameters.json",
+    "../../tools/assembly_gltf.py",
+    "../../tools/fidget/geometry.py",
+    "../../tools/fidget/assembly.py",
+    "../../tools/fidget/preview.py",
+    "../../tools/fidget/build.py",
+    "../../tools/fidget/verify.py"
+  ],
+  "artifacts": [
+    "exploded.png",
+    "assembly.json",
+    "detail-validation.json",
+    "assembly.glb"
+  ],
+  "publish": [
+    "exploded.png",
+    "assembly.glb"
+  ],
+  "assembly": "assembly.glb"
+}
