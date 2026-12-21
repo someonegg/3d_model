@@ -137,9 +137,17 @@ def prepare_profiles(root, profiles, process_name, overrides, *, resolver=None, 
 
 
 def studio_command(studio, root, output, source, *, arrange):
+    colors = []
+    if source.suffix.lower() == '.3mf':
+        # Studio needs an explicit CLI palette to retain the prime tower.
+        import zipfile
+        with zipfile.ZipFile(source) as project:
+            colors = json.loads(project.read('Metadata/project_settings.config'))['filament_colour']
+    filaments = [str(root / 'filament.json')] * max(1, len(colors))
+    palette = ['--filament-colour', ';'.join(colors)] if colors else []
     return [studio, '--datadir', str(root / 'config'), '--load-settings',
             f'{root}/machine.json;{root}/process.json', '--load-filaments',
-            str(root / 'filament.json'), '--arrange', str(arrange), '--orient', '0',
+            ';'.join(filaments), *palette, '--arrange', str(arrange), '--orient', '0',
             '--slice', '0', '--export-3mf', 'sliced.3mf', '--outputdir', str(output), str(source)]
 
 

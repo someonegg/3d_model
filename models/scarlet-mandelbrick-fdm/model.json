@@ -1,0 +1,21 @@
+{
+  "id": "scarlet-mandelbrick-fdm",
+  "name": "猩红曼德尔砖 · FDM",
+  "description": "三面嵌板，黑红金白四色，中空仓，一盘五件",
+  "purpose": "print",
+  "units": "mm",
+  "up": "Z",
+  "variants": [
+    {"id":"assembled","name":"四色装配","file":"assembled.glb","purpose":"display","units":"m","up":"Y"},
+    {"id":"core","name":"主体 × 1","file":"core.stl"},
+    {"id":"lid","name":"可拆顶盖 × 1","file":"lid.stl"},
+    {"id":"panel","name":"面板 × 3","file":"panel.stl"}
+  ],
+  "preview":"preview.png",
+  "readme":"README.md",
+  "build":"src/build.py",
+  "inputs":["src/build.py","src/project.py","slicing.json","../../tools/mandelbrick.py"],
+  "artifacts":["scarlet-mandelbrick.3mf"],
+  "publish":["scarlet-mandelbrick.3mf"],
+  "depends_on":[]
+}

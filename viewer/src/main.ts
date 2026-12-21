@@ -23,6 +23,7 @@ type Model = {
   preview: string;
   readme: string;
   assembly?: string;
+  assets: string[];
   variants: Variant[];
   revisions: Record<string, string>;
   validation: { files: Report[] } | null;
@@ -240,6 +241,9 @@ function info(runtime?: Report) {
   $("downloads").replaceChildren(
     ...[
       [model.readme, "查看模型说明"],
+      ...model.assets
+        .filter((file) => file.endsWith(".3mf"))
+        .map((file) => [file, "下载彩色 3MF"]),
       [variant.file, "下载当前模型"],
       ...(model.assembly ? [[model.assembly, "下载装配动画"]] : []),
     ].map(([file, label]) => {

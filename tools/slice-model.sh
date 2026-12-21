@@ -14,11 +14,11 @@ usage() {
 EOF
 }
 
-models=(coin-sacagawea-fdm fidget-button-fdm keyboard-fidget-fdm retractable-shuriken-fdm star-chain-fdm volvo-xc60-2022)
+models=(coin-sacagawea-fdm fidget-button-fdm keyboard-fidget-fdm retractable-shuriken-fdm scarlet-mandelbrick-fdm star-chain-fdm volvo-xc60-2022)
 case "${1:-}" in
     --help|-h|'') usage; exit 0 ;;
     --list) printf '%s\n' "${models[@]}"; exit 0 ;;
-    coin-sacagawea-fdm|fidget-button-fdm|keyboard-fidget-fdm|retractable-shuriken-fdm|star-chain-fdm|volvo-xc60-2022)
+    coin-sacagawea-fdm|fidget-button-fdm|keyboard-fidget-fdm|retractable-shuriken-fdm|scarlet-mandelbrick-fdm|star-chain-fdm|volvo-xc60-2022)
         model="$1"; shift ;;
     *) printf '不支持的模型 ID：%s\n' "$1" >&2; usage >&2; exit 2 ;;
 esac

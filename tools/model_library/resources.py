@@ -132,7 +132,7 @@ def require_public_resource(name):
     if not isinstance(name, str) or not name:
         raise ValueError('无效公共资源路径')
     path = Path(name)
-    if (path.is_absolute() or '..' in path.parts or path.suffix.lower() not in {'.stl', '.glb', '.gltf', '.png', '.jpg', '.jpeg',
+    if (path.is_absolute() or '..' in path.parts or path.suffix.lower() not in {'.stl', '.glb', '.gltf', '.3mf', '.png', '.jpg', '.jpeg',
                                   '.webp', '.svg', '.md', '.pdf'}
             or any(part in {'src', 'source', 'references'} for part in path.parts)
             or path.stem.lower().endswith(('validation', 'report'))

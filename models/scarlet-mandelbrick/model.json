@@ -1,0 +1,20 @@
+{
+  "id": "scarlet-mandelbrick",
+  "name": "猩红曼德尔砖",
+  "description": "《三角洲行动》道具展示，三面分层装甲与猩红发光核心",
+  "purpose": "display",
+  "units": "m",
+  "up": "Y",
+  "variants": [
+    {
+      "id": "main",
+      "name": "大红砖 II",
+      "file": "model.glb"
+    }
+  ],
+  "preview": "preview.png",
+  "readme": "README.md",
+  "build": "src/build.py",
+  "inputs": ["src/build.py", "../../tools/mandelbrick.py"],
+  "depends_on": []
+}

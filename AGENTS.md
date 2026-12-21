@@ -11,6 +11,8 @@
 | 耗材叠层书签 | [江南石桥书签 · FDM](models/bookmark-jiangnan-bridge-fdm/README.md) | 45 × 150 mm，黑白山水 |
 | 耗材叠层书签 | [牡丹鹦鹉书签 · FDM](models/bookmark-lovebird-fdm/README.md) | 45 × 150 mm，照片转绘 |
 | 耗材叠层书签 | [珠海渔女书签 · FDM](models/bookmark-zhuhai-fisher-girl-fdm/README.md) | 45 × 150 mm，海景浮雕 |
+| 游戏道具 | [猩红曼德尔砖](models/scarlet-mandelbrick/README.md) | 《三角洲行动》大红砖 II，彩色展示 GLB |
+| 游戏道具 | [猩红曼德尔砖 · FDM](models/scarlet-mandelbrick-fdm/README.md) | 高 150 mm，中空仓、活动顶盖与三块透光面板，四色 3MF |
 | 硬币浮雕 | [萨卡加维亚硬币](models/coin-sacagawea/README.md) | 直径 60 mm，半片与完整双面版本 |
 | 硬币浮雕 | [萨卡加维亚硬币 · FDM](models/coin-sacagawea-fdm/README.md) | 直径 60 mm，为 0.4 mm 喷嘴简化细节 |
 | 解压器 | [解压按键 · FDM](models/fidget-button-fdm/README.md) | 四件装配，可更换弹片 |

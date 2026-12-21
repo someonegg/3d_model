@@ -31,6 +31,7 @@ tools/slice-model.sh <ID> --log-file "tmp/slicing logs/<ID>.log"
 | `fidget-button-fdm` | `tmp/fidget-button-slicing/` | PLA Tough+，0.20 mm，关闭支撑 |
 | `keyboard-fidget-fdm` | `tmp/keyboard-fidget-slicing/` | PLA Tough+，0.20 mm，关闭支撑 |
 | `retractable-shuriken-fdm` | `tmp/retractable-shuriken-slicing/` | PLA Basic，0.20 mm，关闭支撑 |
+| `scarlet-mandelbrick-fdm` | `tmp/scarlet-mandelbrick-slicing/` | 四色 PLA Basic，0.20 mm，关闭支撑，3MF 原位单盘 |
 | `star-chain-fdm` | `tmp/star-chain-slicing/` | PLA Basic，0.20 mm，关闭支撑 |
 | `volvo-xc60-2022` | `tmp/xc60-slicing/` | PLA Basic，0.16 mm、树状支撑；`--only <文件名...>` 选择打印盘，未知文件名报错，子集报告为 `partial` |
 

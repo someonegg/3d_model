@@ -1,0 +1,17 @@
+{
+  "process": "0.20mm Standard @BBL P2S",
+  "filament": "Bambu PLA Basic @BBL P2S",
+  "arrange": 0,
+  "overrides": {
+    "layer_height":"0.2",
+    "initial_layer_print_height":"0.2",
+    "wall_loops":"3",
+    "sparse_infill_density":"12%",
+    "sparse_infill_pattern":"gyroid",
+    "wall_generator":"arachne",
+    "enable_support":"0",
+    "brim_type":"no_brim",
+    "enable_prime_tower":"1"
+  },
+  "colors":["#29292F","#ED1A13","#E4A238","#FFFFFF"]
+}
