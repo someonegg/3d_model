@@ -1,0 +1,16 @@
+{
+  "process": "0.08mm High Quality @BBL P2S",
+  "filament": "Bambu PLA Basic @BBL P2S",
+  "arrange": 1,
+  "overrides": {
+    "initial_layer_print_height": "0.16",
+    "layer_height": "0.08",
+    "wall_loops": "3",
+    "wall_generator": "arachne",
+    "sparse_infill_density": "20%",
+    "sparse_infill_pattern": "gyroid",
+    "enable_support": "0",
+    "brim_type": "no_brim",
+    "ironing_type": "no ironing"
+  }
+}

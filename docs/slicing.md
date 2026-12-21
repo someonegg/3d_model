@@ -27,6 +27,7 @@ tools/slice-model.sh <ID> --log-file "tmp/slicing logs/<ID>.log"
 
 | 模型 ID | 默认工作区 | 默认工艺 |
 | --- | --- | --- |
+| `coin-sacagawea-fdm` | `tmp/coin-sacagawea-slicing/` | PLA Basic，首层 0.16 mm，其余 0.08 mm，关闭支撑，正反面分盘 |
 | `fidget-button-fdm` | `tmp/fidget-button-slicing/` | PLA Tough+，0.20 mm，关闭支撑 |
 | `keyboard-fidget-fdm` | `tmp/keyboard-fidget-slicing/` | PLA Tough+，0.20 mm，关闭支撑 |
 | `retractable-shuriken-fdm` | `tmp/retractable-shuriken-slicing/` | PLA Basic，0.20 mm，关闭支撑 |

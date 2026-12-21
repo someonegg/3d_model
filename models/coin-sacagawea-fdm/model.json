@@ -1,7 +1,7 @@
 {
   "id": "coin-sacagawea-fdm",
   "name": "萨卡加维亚硬币 · FDM",
-  "description": "为 0.4 mm 喷嘴与 0.12 mm 层高重塑的双面平背半片，独立粗体铭文与简化人物、鹰浮雕",
+  "description": "为 0.4 mm 喷嘴与 0.08 mm 层高设计，正面为母婴肖像，背面为飞鹰，两片平背贴合",
   "purpose": "print",
   "units": "mm",
   "up": "Z",
@@ -23,6 +23,7 @@
   "inputs": [
     "src/build.py",
     "src/relief.py",
+    "source/portrait.ply",
     "parameters.json",
     "src/geometry.py",
     "src/preview.py"

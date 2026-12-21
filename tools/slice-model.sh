@@ -8,17 +8,17 @@ usage() {
       tools/slice-model.sh --list
 
 调用 BambuStudio 的切片必须在沙盒外执行。
-先执行 npm run build，再运行此入口；其余参数原样转交对应模型的 slice.py。
+先执行 npm run build，再运行此入口；其余参数原样转交对应切片入口。
 --log-file 合并保存标准输出与错误输出，覆盖旧文件并创建父目录。
 相对日志路径以仓库根目录为基准；带空格的路径请加引号。
 EOF
 }
 
-models=(fidget-button-fdm keyboard-fidget-fdm retractable-shuriken-fdm star-chain-fdm volvo-xc60-2022)
+models=(coin-sacagawea-fdm fidget-button-fdm keyboard-fidget-fdm retractable-shuriken-fdm star-chain-fdm volvo-xc60-2022)
 case "${1:-}" in
     --help|-h|'') usage; exit 0 ;;
     --list) printf '%s\n' "${models[@]}"; exit 0 ;;
-    fidget-button-fdm|keyboard-fidget-fdm|retractable-shuriken-fdm|star-chain-fdm|volvo-xc60-2022)
+    coin-sacagawea-fdm|fidget-button-fdm|keyboard-fidget-fdm|retractable-shuriken-fdm|star-chain-fdm|volvo-xc60-2022)
         model="$1"; shift ;;
     *) printf '不支持的模型 ID：%s\n' "$1" >&2; usage >&2; exit 2 ;;
 esac
@@ -60,6 +60,9 @@ fi
 if [[ ! -x "$repo_dir/.venv/bin/python" ]]; then
     printf '缺少 .venv/bin/python，请按开发指南安装项目依赖。\n' >&2
     exit 1
+fi
+if [[ "$model" == coin-sacagawea-fdm ]]; then
+    exec "$repo_dir/.venv/bin/python" "$repo_dir/tools/slicing.py" "$repo_dir/models/$model" ${model_args[@]+"${model_args[@]}"}
 fi
 exec "$repo_dir/.venv/bin/python" "$repo_dir/tools/run_model.py" \
     "$repo_dir/models/$model/src/slice.py" ${model_args[@]+"${model_args[@]}"}

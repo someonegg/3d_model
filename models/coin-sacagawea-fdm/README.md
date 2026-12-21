@@ -1,28 +1,28 @@
 # 萨卡加维亚硬币 · FDM
 
-60 mm 装饰性浅浮雕，参考萨卡加维亚硬币的人物、背婴与鹰构图。为 0.4 mm 喷嘴和 0.12 mm 层高简化细节，提供两个平背半片。
+直径 60 mm 的双面浮雕。正面为萨卡加维亚与背上的婴儿，背面为飞鹰。两片分别平放打印，再将平背贴合。
 
 ## 下载
 
-| 文件 | 最终尺寸（mm） |
-| --- | --- |
-| [coin-sacagawea-fdm-obverse.stl](coin-sacagawea-fdm-obverse.stl) | 60 × 60 × 3.55 |
-| [coin-sacagawea-fdm-reverse.stl](coin-sacagawea-fdm-reverse.stl) | 60 × 60 × 3.55 |
-
-STL 单位 mm，保持 100% 比例；缩小会增加细节打印难度。
+| 文件 | 最终尺寸（mm） | 预计时间 | 预计耗材 |
+| --- | --- | --- | --- |
+| [正面半片 STL](coin-sacagawea-fdm-obverse.stl) | 60 × 60 × 4.61 | 47 分 23 秒 | 7.61 g |
+| [背面半片 STL](coin-sacagawea-fdm-reverse.stl) | 60 × 60 × 4.43 | 41 分 54 秒 | 7.03 g |
 
 ## 打印
 
-两个半片均平背贴热床、浮雕朝上，无需支撑。P2S、0.4 mm 喷嘴、PLA、Arachne 墙生成器；首层和其余层高均为 **0.12 mm**，3 圈墙、20% 陀螺填充，关闭熨烫及裙边。
+- 保持 100% 比例，平背贴热床，浮雕朝上。先打印正面可查看眼睑、鼻翼和嘴唇的实际层次。
+- Bambu Lab P2S，0.4 mm 喷嘴，Bambu PLA Basic。选择 0.08 mm High Quality，**首层 0.16 mm，其余层 0.08 mm**。
+- Arachne 墙生成器，3 圈墙，20% 陀螺填充。关闭支撑、熨烫及裙边。
 
-## 装配与使用
+## 装配
 
 1. 两片背靠背干摆，**背面图案顶部对准正面底部**。
 2. 从正面绕水平轴翻到背面，确认两面均能正向观看。
-3. 保持方向，在平背涂少量塑料适用胶并合拢。两片总厚约 7.10 mm，胶层会增加厚度。
+3. 保持方向，在平背涂少量塑料适用胶并合拢。两片总厚约 9.04 mm，另加胶层厚度。两面浮雕均高于币缘，压合时避开鼻尖和鹰身。
 
 ## 检查结果
 
-几何检查通过。
+两片均为单个封闭实体，绕序一致、体积为正，无退化面。BambuStudio 两盘切片通过，均未生成支撑，盘面无警告。时间和耗材为分盘切片估算。
 
-参考：[美国铸币局设计资料](https://www.usmint.gov/learn/coins-and-medals/circulating-coins/sacagawea-golden-dollar)。
+参考[美国铸币局设计资料](https://www.usmint.gov/learn/coins-and-medals/circulating-coins/sacagawea-golden-dollar)。

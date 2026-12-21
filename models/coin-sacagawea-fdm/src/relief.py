@@ -1,7 +1,7 @@
 """Hand-authored 60 mm relief. Reference landmarks are positions, never heights.
 
 The reference is the original 1000 x 500 photograph, each coin 460 px across.
-All widths, heights and tooling constraints below are millimetres.
+Heights and stroke widths use mm. Feather radii and bends use reference pixels.
 """
 from pathlib import Path
 import json
@@ -36,21 +36,28 @@ def polygon(points, bevel=.45):
     inside = mask(points)
     d = distance_transform_edt(inside) / PPM
     t = np.clip(d / bevel, 0, 1)
-    return gaussian_filter(t * t * (3 - 2 * t), .65)
-
-
-def line(points, width):
-    """Gaussian ridge/groove; width is full width at half maximum."""
-    d = np.full(X.shape, np.inf)
-    for (ax, ay), (bx, by) in zip(points, points[1:]):
-        dx, dy = bx - ax, by - ay
-        t = np.clip(((X - ax) * dx + (Y - ay) * dy) / (dx * dx + dy * dy), 0, 1)
-        d = np.minimum(d, np.hypot(X - ax - t * dx, Y - ay - t * dy))
-    return np.exp(-.5 * (d / (width / 2.355)) ** 2)
+    return gaussian_filter(t * t * (3 - 2 * t), 1.45)
 
 
 def stroke(points, width):
-    return line(world(points), width)
+    """Smooth the centreline and restrict distance evaluation to its bounds."""
+    from scipy.interpolate import CubicSpline
+    path = np.asarray(world(points))
+    if len(path) > 2:
+        t = np.arange(len(path))
+        path = CubicSpline(t, path, bc_type='natural')(np.linspace(0, t[-1], 5*t[-1]+1))
+    x, y = path.T
+    cols = slice(*AXIS.searchsorted([x.min()-2*width, x.max()+2*width]))
+    rows = slice(*AXIS.searchsorted([-y.max()-2*width, -y.min()+2*width]))
+    out = np.zeros_like(X)
+    xx, yy = X[rows, cols], Y[rows, cols]
+    d = np.full(xx.shape, np.inf)
+    for (ax, ay), (bx, by) in zip(path, path[1:]):
+        dx, dy = bx-ax, by-ay
+        t = np.clip(((xx-ax)*dx + (yy-ay)*dy)/(dx*dx+dy*dy), 0, 1)
+        d = np.minimum(d, (xx-ax-t*dx)**2 + (yy-ay-t*dy)**2)
+    out[rows, cols] = np.exp(-.5*d/(width/2.355)**2)
+    return out
 
 
 def mound(cx, cy, rx, ry):
@@ -58,158 +65,149 @@ def mound(cx, cy, rx, ry):
     return np.exp(-.5 * (((X - cx) / (ex - cx)) ** 2 + ((Y - cy) / (ey - cy)) ** 2))
 
 
-def edit_weight(x,y):
-    """Compact support in reference pixels; outer 25% is a quintic seam."""
-    px=x*230/RADIUS+248.5; py=249-y*230/RADIUS
-    weights=[]
-    for cx,cy,rx,ry in [(282,188,33,28),(333,184,23,29),(327,211,26,29)]:
-        r=np.sqrt(((px-cx)/rx)**2+((py-cy)/ry)**2)
-        t=np.clip((1-r)/.25,0,1)
-        weights.append(t*t*t*(10+t*(-15+6*t)))
-    return np.maximum.reduce(weights)
+def portrait():
+    """Project the open Blender surface, in coin coordinates (mm)."""
+    import trimesh
+    from scipy.interpolate import LinearNDInterpolator
+    path = Path(__file__).resolve().parents[1] / 'source/portrait.ply'
+    vertices = trimesh.load_mesh(path, process=False).vertices
+    height = LinearNDInterpolator(vertices[:, :2], vertices[:, 2], fill_value=0)
+    z = np.zeros_like(X)
+    region = (X > -10) & (X < 17) & (Y > -9) & (Y < 18)
+    z[region] = height(X[region], Y[region])
+    face = polygon([(200,218),(228,163),(274,122),(319,129),(342,145),
+                    (350,170),(351,192),(356,216),(354,233),(347,252),
+                    (343,270),(335,283),(322,295),(298,295),(271,287),
+                    (243,273),(216,252)], 1.05)
+    return z*face
 
 
 def obverse():
+    neck = polygon([(191,233),(313,268),(322,300),(284,348),(189,308)])
+    z = neck*(.71 + .66*mound(259,286,54,35)
+              - .29*stroke([(222,267),(255,288),(296,300)],1.4))
+    z = np.maximum(z, portrait())
+
+    # Swept locks follow two sets of arcs from the part to the nape.
+    cap = polygon([(147,271),(154,243),(149,210),(148,177),(160,143),
+                   (182,117),(214,101),(253,90),(284,93),(313,103),
+                   (336,124),(350,153),(356,187),(370,212),(355,209),
+                   (341,176),(327,151),(306,138),(280,163),(249,202),
+                   (222,232),(216,265),(199,291),(169,278)], .84)
+    hair = 1.24 + 1.04*mound(236,163,76,75)
+    for i in range(10):
+        path = [(143+6*i,209+8*i),(165+7*i+4*np.sin(i*1.8),151+10*i),
+                (206+8*i,112+7*i+3*np.sin(i*1.2)),(264+6*i,85+6*i)]
+        hair -= (.31 if i%3 else .48)*stroke(path,.77)
+    for i in range(3):
+        hair -= .38*stroke([(278+5*i,91+11*i),(330-5*i,121+10*i),
+                            (352-4*i,174+5*i),(365,210)],.79)
+    z += cap*np.maximum(0, hair+.22-z)
+    ear = polygon([(187,240),(195,225),(212,221),(226,230),(228,250),
+                   (218,268),(205,268),(196,255)], .85)
+    z = np.maximum(z, ear*(1.52+.71*mound(206,242,18,23)
+                   -.62*stroke([(198,244),(201,235),(213,233),(216,245),(209,253)],1.1)))
+    for i in range(4):
+        z = np.maximum(z, 2.09*mound(188+(-1)**i*5,268+10*i,13,10))
+
+    # Infant in profile. The sling covers the bottom of the head.
+    baby = polygon([(100,327),(103,298),(121,275),(148,265),(177,268),
+                    (198,281),(209,301),(211,311),(222,320),(217,326),
+                    (220,334),(211,343),(150,371),(118,360)],.87)
+    b = .73 + 1.36*mound(150,309,41,39) + 1.08*mound(195,320,19,21)
+    for i in range(5):
+        b -= .29*stroke([(127+11*i,267),(111+12*i,296),(129+11*i,337)],.74)
+    b += .72*mound(214,320,6,5) + .4*mound(178,322,8,10)
+    b += .41*mound(201,304,9,5)
+    b -= .54*stroke([(192,310),(198,312),(205,310)],.84)
+    b -= .31*stroke([(207,331),(218,329)],.76)
+    b -= .38*mound(178,323,4,5)
+    z = np.maximum(z, b*baby)
+
+    wrap = polygon([(94,353),(152,336),(204,330),(270,308),(294,307),
+                    (342,327),(381,358),(405,399),(381,423),(337,446),
+                    (291,459),(239,462),(185,451),(130,421),(109,395)],.93)
+    cloth = .72 + 1.02*mound(237,382,99,63)
+    for path, width in [
+        ([(101,353),(163,348),(225,332),(279,313)],1.65),
+        ([(104,367),(155,376),(220,354),(287,315)],2.45),
+        ([(112,387),(153,410),(215,385),(276,335),(306,321)],2.2),
+        ([(154,438),(207,418),(269,360),(319,328)],2.65),
+        ([(222,454),(250,410),(289,368),(334,338)],1.8),
+        ([(265,456),(291,404),(347,343)],2.55),
+        ([(296,459),(326,398),(362,353)],1.3)]:
+        cloth += .49*stroke(path,width)
+        cloth -= .37*stroke([(x,y+9) for x,y in path],.93)
+    for i in range(5):
+        cloth -= .31*stroke([(316+9*i,450),(337+10*i,406),(368+7*i,367)],.83)
+    return gaussian_filter(z*(1-wrap) + cloth*wrap, 1.35)
+
+
+def feather(start, tip, radius, bend, height):
+    """Cambered vane with a bowed shaft, in reference image coordinates."""
+    (ax, ay), (bx, by) = world([start, tip])
+    dx, dy = bx-ax, by-ay
+    length = np.hypot(dx, dy)
+    scale = RADIUS/230
+    pad = (radius+abs(bend))*scale
+    cols = slice(*AXIS.searchsorted([min(ax,bx)-pad, max(ax,bx)+pad]))
+    rows = slice(*AXIS.searchsorted([-max(ay,by)-pad, -min(ay,by)+pad]))
+    x, y = X[rows,cols]-ax, Y[rows,cols]-ay
+    t = np.clip((x*dx+y*dy)/length**2, 0, 1)
+    arch = 4*t*(1-t)
+    across = (y*dx-x*dy)/length - bend*scale*arch
+    width = radius*scale*(1.22-.45*t)
+    dome = np.sqrt(np.maximum(arch-(across/width)**2, 0))
     z = np.zeros_like(X)
-    # Shoulder and wrap silhouette; four major folds, no textile texture.
-    cloth = polygon([(94,350),(132,316),(188,303),(225,295),(270,301),
-                     (313,319),(345,327),(381,361),(402,404),(388,420),
-                     (347,441),(295,455),(241,457),(190,446),(145,422),(113,390)])
-    cloth_z = .40 + .36*mound(236,387,88,58)
-    cloth_z += .22*stroke([(129,371),(193,378),(259,344),(303,320)], 2.8)
-    cloth_z += .27*stroke([(203,436),(244,393),(290,361),(337,337)], 3.0)
-    cloth_z += .20*stroke([(292,447),(313,406),(342,369)], 2.5)
-    cloth_z -= .28*stroke([(160,406),(213,400),(267,363),(301,344)], 1.0)
-    z = np.maximum(z, cloth * cloth_z)
-    # Infant head and wrapping remain recognisable behind the shoulder.
-    baby = polygon([(x,y+18) for x,y in [(105,292),(117,274),(143,266),(169,271),(187,290),
-                    (202,307),(219,317),(207,334),(181,348),(149,356),
-                    (122,349),(108,332),(101,309)]])
-    baby_z = .44 + .58*mound(151,319,33,32)
-    baby_z += .14*mound(196,336,12,12)
-    baby_z -= .25*stroke([(120,305),(136,318),(152,340)], 1.1)
-    baby_z -= .24*stroke([(143,298),(157,313),(173,339)], 1.0)
-    baby_z -= .25*stroke([(182,338),(192,335),(202,337)], .8)
-    z = z*(1-baby) + baby_z*baby
-    neck = polygon([(218,254),(273,271),(323,278),(319,301),(302,320),
-                    (274,329),(241,312),(213,300),(199,279)])
-    z = z*(1-neck) + neck*(.60 + .35*mound(266,286,39,29))
-    # Hair mass with broad locks and a simple braid.
-    hair = polygon([(172,265),(165,238),(151,209),(151,176),(163,140),
-                    (184,114),(215,99),(252,91),(283,94),(312,106),
-                    (332,128),(348,155),(354,188),(365,210),(352,210),
-                    (338,184),(322,156),(298,143),(272,166),(251,190),
-                    (228,221),(219,251),(217,289),(206,309),(190,312),
-                    (185,293),(191,267),(194,242),(176,258)])
-    hair_z = .46 + .53*mound(239,156,67,58)
-    for pts in [ [(160,218),(181,178),(222,140),(281,113)],
-                 [(160,190),(185,151),(222,121),(259,104)],
-                 [(178,235),(206,192),(249,152),(296,126)],
-                 [(195,243),(223,204),(260,169),(310,142)] ]:
-        hair_z -= .30*stroke(pts, .95)
-    for cy in [252,270,288]:
-        hair_z -= .27*stroke([(191,cy),(202,cy+6),(216,cy+1)], .85)
-    z = z*(1-hair) + hair_z*hair
-    # Cheek, brow, muzzle and chin are smooth volumes, independently of lighting.
-    face = polygon([(228,223),(240,204),(253,184),(278,158),(302,137),
-                    (320,141),(339,155),(348,177),(350,196),(351,211),
-                    (354,223),(348,244),(344,262),(335,282),(318,294),
-                    (294,294),(270,285),(249,272),(234,252)], .48)
-    f = (.47 + .32*mound(290,166,32,30) + .43*mound(269,230,29,28)
-         + .30*mound(337,227,15,23) + .21*mound(320,253,26,19)
-         + .37*mound(309,279,24,13))
-    foundation = f.copy()
-    # Almond openings. Far eye is foreshortened, but still has an open pupil.
-    f += .30*mound(333,184,10,11)
-    for cx, cy, rx in [(282,191,14),(333,184,8.7)]:
-        f -= .24*mound(cx,cy,rx*1.3,10)
-        f += .10*mound(cx,cy,rx*.7,4)
-        upper = [(cx-rx,cy),(cx-rx*.45,cy-4.5),(cx+rx*.35,cy-5),(cx+rx,cy)]
-        lower = [(cx-rx,cy),(cx-rx*.45,cy+4),(cx+rx*.35,cy+4.5),(cx+rx,cy)]
-        f += np.maximum(.54*stroke(upper,1.10),.54*stroke(lower,1.10))
-        # A shallow iris disc and a recessed pupil give gaze without a raised pin.
-        f += .10*mound(cx+1,cy,4.2,4.0)
-        pupil_radius=3.0 if cx==282 else 3.2
-        f -= (.58 if cx==282 else .63)*mound(cx+1,cy,pupil_radius,pupil_radius)
-    f += .16*stroke([(266,177),(280,172),(294,176)],1.0)
-    f += .14*stroke([(329,170),(336,168),(341,173)],.85)
-    f += .48*stroke([(318,181),(319,196),(325,211)],1.5)
-    f += .74*mound(331,219,6.5,6)
-    f += .25*mound(316,225,5,4) + .16*mound(340,222,4,4)
-    f -= .42*stroke([(313,230),(318,227),(323,230)],.85)
-    f -= .25*stroke([(337,230),(341,226)],.8)
-    # Blend eye and nose details within compact interior supports.
-    replacement = foundation.copy()
-    for cx, cy, rx, strength in [(282,191,14,1.0),(333,184,8.7,.78)]:
-        upper=[(cx-rx,cy),(cx-rx*.45,cy-4.5),(cx+rx*.35,cy-5),(cx+rx,cy)]
-        replacement -= .24*mound(cx,cy,rx*1.3,10)
-        replacement += strength*.27*stroke(upper,.85)
-        replacement += strength*.065*mound(cx,cy+1,rx*.7,4.5)
-        replacement -= strength*.13*stroke([(cx-rx*.65,cy),(cx,cy-.5),(cx+rx*.6,cy)],.65)
-    replacement += .16*stroke([(266,177),(280,172),(294,176)],1.0)
-    replacement += .14*stroke([(329,170),(336,168),(341,173)],.85)
-    # A broad sloping bridge and elongated tip share one continuous volume.
-    replacement += .43*stroke([(318,181),(320,198),(327,216)],1.9)
-    replacement += .15*mound(329,217,9,10)
-    replacement += .10*mound(316,225,7,5) + .07*mound(340,222,5,5)
-    replacement -= .14*stroke([(315,228),(320,227)],.65)
-    replacement -= .10*stroke([(338,228),(341,226)],.6)
-    weight = edit_weight(X,Y)
-    f = f + weight*(replacement-f)
-    f += .25*stroke([(301,248),(313,244),(323,246),(332,244),(344,247)],1.3)
-    f += .29*mound(323,258,13,4.5)
-    f -= .34*stroke([(300,252),(311,252),(322,251),(333,249),(345,248)],.85)
-    z = z*(1-face) + f*face
-    # Ear ridge sits between face and braid.
-    z += .19*stroke([(231,230),(221,228),(217,240),(222,251),(231,247)],1.0)
+    z[rows,cols] = height*dome**.78
     return z
 
 
 def reverse():
+    # Layer the flight feathers, then overlap the roots with shorter coverts.
     z = np.zeros_like(X)
-    # Local coordinates are the reverse half of reference.jpg minus 500 px.
-    wing = polygon([(266,293),(260,258),(264,219),(266,183),(262,153),
-                    (246,115),(233,91),(246,100),(276,143),(263,107),
-                    (252,81),(267,91),(289,133),(278,91),(280,71),
-                    (293,89),(302,132),(304,88),(312,76),(318,103),
-                    (319,148),(327,113),(338,99),(337,141),
-                    (326,183),(316,212),(315,245),(323,276),(316,300)])
-    wz = .43 + .52*mound(290,206,24,78)
-    # Five primary divisions and three broad coverts replace feather scales.
-    for pts in [[(266,169),(249,118)],[(277,177),(273,119)],
-                [(289,182),(290,118)],[(301,183),(308,119)],
-                [(309,195),(327,145)]]:
-        wz -= .28*stroke(pts, .95)
-    for cy in [211,236,261]:
-        wz -= .31*stroke([(268,cy-6),(285,cy+4),(310,cy-2)],1.0)
-    z = np.maximum(z, sample(wing*wz,X-1.0,Y/.95))
-    tail = polygon([(315,306),(348,296),(374,298),(390,312),
-                    (391,331),(379,349),(354,355),(332,343),(312,333)])
-    tz = .44 + .42*mound(351,325,28,17)
-    for pts in [[(334,312),(376,311)],[(338,322),(382,324)],[(335,332),(373,339)]]:
-        tz -= .44*stroke(pts,.95)
-    z = np.maximum(z,tail*tz)
-    lower = polygon([(272,307),(290,323),(284,342),(257,355),(226,366),
-                     (189,374),(153,371),(123,360),(100,346),(86,326),
-                     (87,314),(101,333),(118,341),(108,320),(119,324),
-                     (135,345),(149,348),(139,330),(153,335),(167,350),
-                     (188,351),(216,343),(243,327)])
-    lz = .43 + .43*mound(216,346,67,18)
-    for pts in [[(127,346),(140,359)],[(153,350),(163,364)],
-                [(180,351),(185,368)],[(208,347),(212,363)],
-                [(236,339),(241,355)],[(259,328),(268,344)]]:
-        lz -= .28*stroke(pts,.95)
-    z = np.maximum(z,lower*lz)
-    body = polygon([(191,301),(201,294),(215,291),(235,296),(260,292),
-                    (279,285),(296,290),(312,302),(338,308),(350,321),
-                    (337,337),(313,344),(285,340),(266,330),(246,331),
-                    (224,322),(215,311),(202,308),(190,309),(183,305)])
-    bz = .49 + .90*mound(288,316,33,17) + .26*mound(218,303,16,11)
-    bz -= .25*stroke([(255,313),(276,323),(302,329)],1.0)
-    bz -= .24*stroke([(285,298),(298,309),(321,316)],.95)
-    bz -= .30*mound(208,300,3.1,3.1)
-    bz -= .26*stroke([(187,306),(199,303)],.8)
-    z = z*(1-body) + body*bz
+    for i, tip in enumerate([(231,96),(253,83),(280,80),(310,85),
+                             (336,95),(349,129),(351,162),(350,193)]):
+        root = (277+5*i, 230+8*i)
+        z = np.maximum(z, feather(root,tip,11+i*.43,-12+i*2,1.48))
+    wing = polygon([(265,306),(267,250),(278,203),(274,166),
+                    (302,165),(329,201),(336,243),(333,282),(313,309)],1.25)
+    mantle = .84 + 1.09*mound(291,259,24,56)
+    for i in range(7):
+        y = 176+i*16
+        mantle -= .46*stroke([(275,y+10),(300,y+19),(323,y+9),(340,y-7)],.94)
+    z = np.maximum(z, mantle*wing)
+    for i in range(5):
+        z = np.maximum(z, feather((275,285-16*i),(315,252-19*i),11,-6,2.06))
+
+    for i in range(5):
+        z = np.maximum(z, feather((301,311+i*3),(381+10*np.sin(i*.8),293+15*i),
+                                   10,-2+i,1.41))
+    tips = [(86,312),(105,316),(128,322),(153,327),(176,334),
+            (200,334),(222,330),(244,321)]
+    for i, tip in enumerate(tips):
+        z = np.maximum(z, feather((196+14*i,369-5*i),tip,9.8,14-i,1.39))
+    lower = polygon([(152,363),(215,351),(270,308),(307,325),(282,352),
+                     (231,370),(180,375)],.87)
+    underside = 1.12+.71*mound(254,336,49,29)
+    for i in range(8):
+        underside -= .4*stroke([(170+i*14,341-i*3),(195+i*14,374-i*3)],.91)
+    z = np.maximum(z, lower*underside)
+
+    body = polygon([(182,313),(184,301),(198,294),(210,284),(227,283),
+                    (246,290),(266,289),(283,278),(305,279),(319,296),
+                    (348,308),(349,330),(326,344),(295,341),(267,331),
+                    (249,331),(222,316),(211,310),(194,307)],.74)
+    breast = (.89 + 1.55*mound(280,310,47,24) + .91*mound(213,298,19,14)
+              + .44*stroke([(193,299),(208,294),(220,293)],1.12)
+              - .82*mound(208,299,3.9,3.9)
+              - .42*stroke([(184,306),(197,303),(203,304)],.71))
+    for i in range(3):
+        breast -= .4*stroke([(219+i*10,312+i*4),(231+i*10,303+i*3),
+                             (231+i*10,284+i*4)],.88)
+    for i in range(4):
+        breast -= .42*stroke([(272+i*12,289),(289+i*12,307),(315+i*12,315)],.96)
+    z = np.maximum(z,body*breast)
     # Seventeen broad stars preserve the ring; pointed ends are supported tips.
     for cx,cy in star_centers():
         pts=[]
@@ -218,22 +216,22 @@ def reverse():
             r = 9.0 if k%2==0 else 4.7
             pts.append((cx+r*np.cos(a),cy-r*np.sin(a)))
         z = np.maximum(z, .60*polygon(pts,.22))
-    return z
+    return gaussian_filter(z, 1.25)
 
 
 def star_centers():
-    landmarks=[(177,90),(139,110),(112,144),(99,166),(95,239),
-               (96,266),(111,299),(371,161),(390,197),(398,237),
-               (389,276),(342,374),(306,392),(263,401),(221,401),
-               (180,390),(224,86)]
+    landmarks=[(173,89),(138,108),(110,137),(94,169),(82,208),
+               (82,248),(92,285),(385,151),(404,191),(413,238),
+               (407,279),(338,371),(306,392),(263,401),(221,401),
+               (184,392),(212,78)]
     return [(cx,cy) if cy>=370 else (248.5+.90*(cx-248.5),249+.90*(cy-249))
             for cx,cy in landmarks]
 
 
 # Original monoline uppercase outlines: a stable font with deliberately open counters.
-# Coordinates span x=0..1, y=0..1. Paths are swept with a round 0.8 mm stroke.
+# Coordinates span x=0..1, y=0..1. Paths are swept with a round 0.75 mm stroke.
 GLYPHS = {
- 'A': [[(0,0),(0,.83),(.2,1),(.8,1),(1,.83),(1,0)],[(0,.34),(1,.34)]],
+ 'A': [[(0,0),(.32,1),(.68,1),(1,0)],[(.11,.32),(.89,.32)]],
  'B': [[(0,0),(0,1),(.9,1),(1,.93),(1,.57),(.9,.50),(0,.50)],[(.9,.50),(1,.43),(1,.07),(.9,0),(0,0)]],
  'C': [[(1,.88),(.7,1),(.25,1),(0,.75),(0,.25),(.25,0),(.7,0),(1,.12)]],
  'D': [[(0,0),(0,1),(.55,1),(1,.75),(1,.25),(.55,0),(0,0)]],
@@ -251,7 +249,7 @@ GLYPHS = {
  'T': [[(0,1),(1,1)],[(.5,1),(.5,0)]],
  'U': [[(0,1),(0,.22),(.25,0),(.75,0),(1,.22),(1,1)]],
  'V': [[(0,1),(.5,0),(1,1)]],
- 'W': [[(0,1),(.18,0),(.5,.53),(.82,0),(1,1)]],
+ 'W': [[(0,1),(.2,0),(.5,.59),(.8,0),(1,1)]],
  'Y': [[(0,1),(.5,.5),(1,1)],[(.5,.5),(.5,0)]],
  '0': [[(.25,0),(0,.25),(0,.75),(.25,1),(.75,1),(1,.75),(1,.25),(.75,0),(.25,0)]],
  '2': [[(0,.8),(.25,1),(.75,1),(1,.8),(1,.65),(0,0),(1,0)]],
@@ -281,24 +279,24 @@ def lettering(side):
             for p in GLYPHS[ch]:
                 q=[origin+(x-.5)*w*u+(y-.5)*h*v for x,y in p]
                 pixels=[((x+RADIUS)*PPM,(RADIUS-y)*PPM) for x,y in q]
-                draw.line(pixels,fill=255,width=21,joint='curve')
+                draw.line(pixels,fill=255,width=15,joint='curve')
                 for px,py in pixels:
-                    draw.ellipse((px-10,py-10,px+10,py+10),fill=255)
+                    draw.ellipse((px-7,py-7,px+7,py+7),fill=255)
     if side=='obverse':
-        put('LIBERTY',h=3.5,w=2.2,radius=25.5,start=134,end=46)
-        for word,y in [('IN',13.2),('GOD',8.2),('WE',3.2),('TRUST',-1.8)]:
-            put(word,(-19.4,y),h=3.0,w=1.7,pitch=3.5)
-        put('2000',(18.6,-7.5),h=3.0,w=1.7,pitch=3.5)
+        put('LIBERTY',h=3.25,w=2.15,radius=25.95,start=139,end=41)
+        for word,y in [('IN',11.6),('GOD',7.8),('WE',4),('TRUST',.2)]:
+            put(word,(-20.2,y),h=2.34,w=2.38 if word=='WE' else 1.56,pitch=3.7 if word=='WE' else 2.69)
+        put('2000',(18.9,-7.2),h=2.8,w=1.68,pitch=3.06)
     else:
-        put('UNITED STATES OF AMERICA',h=3.2,w=1.70,radius=25.7,start=182,end=-2)
-        put('ONE DOLLAR',h=3.2,w=1.95,radius=25.6,start=224,end=316,bottom=True)
-        put('E',(-9.5,10.7),h=2.8,w=1.9)
-        put('PLURIBUS',(-9.5,5.7),h=3.4,w=1.65,pitch=3.3)
-        put('UNUM',(-9.5,.6),h=3.0,w=1.7,pitch=3.5)
+        put('UNITED STATES OF AMERICA',h=3.1,w=1.9,radius=25.95,start=182,end=-2)
+        put('ONE DOLLAR',h=3.1,w=1.95,radius=25.95,start=224,end=316,bottom=True)
+        put('E',(-8.16,9.2),h=2.4,w=1.55)
+        put('PLURIBUS',(-8.16,5.3),h=2.45,w=1.41,pitch=2.68)
+        put('UNUM',(-8.16,1.4),h=2.45,w=1.46,pitch=2.86)
     inside=np.asarray(im)>0
     # A small edge bevel retains a broad flat crest and open counters.
     d=distance_transform_edt(inside)/PPM
-    return .72*np.clip(d/.12,0,1)
+    return .56*gaussian_filter(np.clip(d/.105,0,1), .85)
 
 
 def surface(side):

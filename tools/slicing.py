@@ -237,3 +237,32 @@ def configure_slicing(args, root, source, files, inputs, config, *, resolver=Non
         print(json.dumps({'commands': commands}, ensure_ascii=False, indent=2))
         return True
     return False
+
+
+def slice_variants(directory):
+    """Slice each independent STL variant on its own plate."""
+    from slicing_geometry import check_archive_geometry
+
+    args = slicing_parser(directory, directory.name.removesuffix('-fdm') + '-slicing').parse_args()
+    config = json.loads((directory / 'slicing.json').read_text())
+    manifest = json.loads((directory / 'model.json').read_text())
+    files = [variant['file'] for variant in manifest['variants']]
+    source = model_directory(directory)
+    root = slicing_workspace(directory, args.output_dir)
+    inputs = source_hashes(source, files)
+    if configure_slicing(args, root, source, files, inputs, config):
+        return
+
+    def check(archive, settings, gcode, plate, path):
+        check_archive_geometry(archive, path)
+        return {'archive_geometry_matches': True}
+
+    report = audit_files(args.studio, root, source, files, inputs, arrange=config['arrange'],
+                         expected=config['overrides'], callback=check, collect_only=args.collect_only)
+    save_report(root, dict(status='complete', **report), source, inputs)
+    print(json.dumps(report, ensure_ascii=False))
+
+
+if __name__ == '__main__':
+    import sys
+    slice_variants(Path(sys.argv.pop(1)))
