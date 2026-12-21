@@ -8,6 +8,7 @@
 
 | 类别 | 模型说明 | 特点 |
 | --- | --- | --- |
+| 班徽 | [珠海九洲中学 2026 级 9 班班徽](models/jiuzhou-class-9/README.md) | 直径 100 mm，盘龙与海浪彩色浮雕 GLB |
 | 耗材叠层书签 | [江南石桥书签 · FDM](models/bookmark-jiangnan-bridge-fdm/README.md) | 45 × 150 mm，黑白山水 |
 | 耗材叠层书签 | [牡丹鹦鹉书签 · FDM](models/bookmark-lovebird-fdm/README.md) | 45 × 150 mm，照片转绘 |
 | 耗材叠层书签 | [珠海渔女书签 · FDM](models/bookmark-zhuhai-fisher-girl-fdm/README.md) | 45 × 150 mm，海景浮雕 |

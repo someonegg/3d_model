@@ -1,0 +1,14 @@
+{
+  "id": "jiuzhou-class-9",
+  "name": "珠海九洲中学 2026 级 9 班班徽",
+  "description": "盘龙、锦鲤与海浪彩色浮雕",
+  "purpose": "display",
+  "units": "m",
+  "up": "Y",
+  "variants": [{"id":"main","name":"彩色浮雕","file":"model.glb"}],
+  "preview": "preview.png",
+  "readme": "README.md",
+  "build": "src/build.py",
+  "inputs": ["src/build.py", "references/badge.jpg"],
+  "depends_on": []
+}
