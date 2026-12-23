@@ -3,7 +3,7 @@
   "filament": "Bambu PLA Basic @BBL P2S",
   "arrange": 1,
   "overrides": {
-    "initial_layer_print_height": "0.16",
+    "initial_layer_print_height": "0.2",
     "layer_height": "0.08",
     "wall_loops": "3",
     "wall_generator": "arachne",

@@ -1,6 +1,6 @@
 {
   "diameter_mm": 60.0,
-  "base_mm": 1.68,
+  "base_mm": 1.64,
   "background_mm": 0.08,
   "pixels_per_mm": 20,
   "rings": 320,

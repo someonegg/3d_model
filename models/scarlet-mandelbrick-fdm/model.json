@@ -14,7 +14,7 @@
   "preview":"preview.png",
   "readme":"README.md",
   "build":"src/build.py",
-  "inputs":["src/build.py","src/project.py","slicing.json","../../tools/mandelbrick.py"],
+  "inputs":["src/build.py","src/project.py","../../tools/four_color.py","slicing.json","../../tools/mandelbrick.py"],
   "artifacts":["scarlet-mandelbrick.3mf"],
   "publish":["scarlet-mandelbrick.3mf"],
   "depends_on":[]

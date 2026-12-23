@@ -17,6 +17,9 @@ GAP = .30
 FLOOR = 2.4
 LID_THICKNESS = 2
 LIP = 6
+TAB_WIDTH = 8
+TAB_PRESS = .4
+TAB_CONTACT = 13.6
 ANGLES = (0, 120, 240)
 # XY in panel space: Y becomes the assembled height.
 OUTLINE = [(-14, 3), (14, 3), (29, 120), (17, 146), (-17, 146), (-29, 120)]
@@ -43,11 +46,37 @@ def cavity():
     return section(16.8).offset(-4, md.JoinType.Miter)
 
 
-def cover():
+def spring_tab(face, seated):
+    # YZ profile on a short facet. The root flares into the lid. The nose
+    # ramps back inside the locating collar for easy insertion.
+    back = face - GAP
+    outer = [(-.2, back), (0, back)]
+    inner = [(-.2, back-2.4), (0, back-2.4)]
+    for h in (1, 2, 4, 6, 8, 10, 12, TAB_CONTACT, 14.4, 16):
+        t = min(h/TAB_CONTACT, 1)
+        # Approximate seated shape for the assembly view and fit check.
+        flex = TAB_PRESS*t*t*(3-t)/2 if seated else 0
+        pad = (GAP+TAB_PRESS)*np.clip((h-12)/1.6, 0, 1)
+        lead = max(0, h-14.4)*.625
+        outer.append((h, back+pad-lead-flex))
+        inner.append((h, back-1.6-max(0, 2-h)*.4-flex))
+    profile = polygon([(y, z) for z,y in outer+inner[::-1]])
+    return profile.extrude(TAB_WIDTH).rotate((90,0,90)).translate(
+        (-TAB_WIDTH/2, 0, LID_THICKNESS))
+
+
+def cover(seated=False):
     # Flat outer face on the bed, open locating collar facing up.
     lid = section(19.6).extrude(LID_THICKNESS)
-    rim = cavity().offset(-GAP, md.JoinType.Miter)
+    bore = cavity()
+    rim = bore.offset(-GAP, md.JoinType.Miter)
     wall = rim - rim.offset(-2, md.JoinType.Miter)
+    face = bore.bounds()[3]
+    slot = md.CrossSection.square((TAB_WIDTH+2, 5)).translate((-TAB_WIDTH/2-1, face-4))
+    tab = spring_tab(face, seated)
+    for angle in ANGLES:
+        wall -= slot.rotate(angle)
+        lid += tab.rotate((0,0,angle))
     lid += wall.extrude(LIP+.2).translate((0,0,LID_THICKNESS-.2))
     for inset in (3, 7):
         path = section(19.6).offset(-inset, md.JoinType.Miter)
@@ -137,7 +166,7 @@ def main():
     output = Path(os.environ['MODEL_OUTPUT_DIR'])
     core = carrier()
     lid = cover()
-    installed = lid.rotate((0,180,0)).translate((0,0,150))
+    installed = cover(seated=True).rotate((0,180,0)).translate((0,0,150))
     if (installed ^ core).volume() > 1e-5:
         raise ValueError('盖子装配干涉')
     panel = reliefs()

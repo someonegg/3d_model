@@ -1,0 +1,18 @@
+{
+  "id": "jiuzhou-class-9-fdm",
+  "name": "珠海九洲中学 2026 级 9 班班徽 · FDM",
+  "description": "120 mm，蓝红金白四色，盘龙曲面与叠层海浪",
+  "purpose": "print",
+  "units": "mm",
+  "up": "Z",
+  "variants": [
+    {"id":"color","name":"四色浮雕","file":"badge.glb","purpose":"display","units":"m","up":"Y"},
+    {"id":"solid","name":"单色实体","file":"badge.stl"}
+  ],
+  "preview":"preview.png",
+  "readme":"README.md",
+  "build":"src/build.py",
+  "inputs":["src/build.py","../jiuzhou-class-9/references/badge.jpg","../../tools/four_color.py","slicing.json"],
+  "artifacts":["jiuzhou-class-9.3mf"],
+  "publish":["jiuzhou-class-9.3mf"]
+}

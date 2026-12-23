@@ -271,6 +271,23 @@ def slice_variants(directory):
     print(json.dumps(report, ensure_ascii=False))
 
 
+def slice_four_color(directory, name):
+    args = slicing_parser(directory, f'{name}-slicing').parse_args()
+    config = json.loads((directory/'slicing.json').read_text())
+    root = slicing_workspace(directory, args.output_dir)
+    source = model_directory(directory)
+    files = [f'{name}.3mf']
+    inputs = source_hashes(source, files)
+    if configure_slicing(args, root, source, files, inputs, config):
+        return
+    expected = dict(config['overrides'], filament_colour=config['colors'],
+                    filament_type=['PLA']*4)
+    report = audit_files(args.studio, root, source, files, inputs, arrange=config['arrange'],
+                         expected=expected, collect_only=args.collect_only)
+    save_report(root, dict(status='complete', **report), source, inputs)
+    print(json.dumps(report['plates'], ensure_ascii=False))
+
+
 if __name__ == '__main__':
     import sys
     slice_variants(Path(sys.argv.pop(1)))
